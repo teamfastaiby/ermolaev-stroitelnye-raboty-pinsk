@@ -1,4 +1,4 @@
-/* ИП Ермолаев — строительные работы, Пинск */
+/* ИП Ермолаев — кровельные работы под ключ, Пинск */
 (function () {
   'use strict';
 
@@ -55,71 +55,65 @@
     }, { passive: true });
   }
 
-  /* ---------- калькулятор блоков ---------- */
-  var areaEl = document.getElementById('bArea');
-  if (areaEl) {
-    var SIZES = {
-      '600×200×300': { l: 0.6, h: 0.2, t: 0.3 },
-      '600×250×300': { l: 0.6, h: 0.25, t: 0.3 },
-      '600×200×375': { l: 0.6, h: 0.2, t: 0.375 },
-      '600×250×400': { l: 0.6, h: 0.25, t: 0.4 }
-    };
-    var cur = '600×200×300';
+  /* ---------- конструктор кровли ---------- */
+  var cfg = document.getElementById('cfg');
+  if (cfg) {
+    var st = { type: '', cover: '', need: [] };
+    var area = 120;
+    var oType = document.getElementById('cfgType');
+    var oCover = document.getElementById('cfgCover');
+    var oArea = document.getElementById('cfgAreaOut');
+    var oNeed = document.getElementById('cfgNeed');
+    var range = document.getElementById('cfgArea');
+    var rangeV = document.getElementById('cfgAreaV');
 
-    function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
-    function plural(n, a, b, c) {
-      var m = n % 100;
-      if (m >= 11 && m <= 14) return c;
-      var d = n % 10;
-      if (d === 1) return a;
-      if (d >= 2 && d <= 4) return b;
-      return c;
+    function fmtArea(v) { return String(v).replace('.', ',') + ' м²'; }
+
+    function render() {
+      if (oType) oType.textContent = st.type || 'не выбрана';
+      if (oCover) oCover.textContent = st.cover || 'не выбрано';
+      if (oArea) oArea.textContent = fmtArea(area);
+      if (rangeV) rangeV.textContent = fmtArea(area);
+      if (oNeed) oNeed.textContent = st.need.length ? st.need.join(', ') : 'не выбрано';
     }
 
-    function recalc() {
-      var area = parseFloat(areaEl.value);
-      var s = SIZES[cur];
-      var perM2 = 1 / (s.l * s.h);
-      var blocks = Math.ceil(area * perM2);
-      var withStock = Math.ceil(blocks * 1.05);
-      var vol = area * s.t;
-
-      var aLbl = document.getElementById('bAreaV');
-      if (aLbl) aLbl.textContent = String(area).replace('.', ',') + ' м²';
-      var big = document.getElementById('bBlocks');
-      if (big) big.innerHTML = fmt(blocks) + ' <span>' + plural(blocks, 'блок', 'блока', 'блоков') + '</span>';
-      var st = document.getElementById('bStock');
-      if (st) st.textContent = fmt(withStock) + ' шт (+5% на подрезку)';
-      var vl = document.getElementById('bVol');
-      if (vl) vl.textContent = String(Math.round(vol * 10) / 10).replace('.', ',') + ' м³';
-      var sz = document.getElementById('bSize');
-      if (sz) sz.textContent = cur.replace(/×/g, ' × ') + ' мм (длина × высота × толщина)';
-      var pm = document.getElementById('bPer');
-      if (pm) pm.textContent = String(Math.round(perM2 * 10) / 10).replace('.', ',') + ' шт на м²';
-    }
-
-    areaEl.addEventListener('input', recalc);
-    Array.prototype.forEach.call(document.querySelectorAll('[data-bs]'), function (b) {
+    Array.prototype.forEach.call(cfg.querySelectorAll('.chip'), function (b) {
       b.addEventListener('click', function () {
-        cur = b.getAttribute('data-bs');
-        Array.prototype.forEach.call(document.querySelectorAll('[data-bs]'), function (x) { x.classList.remove('on'); });
-        b.classList.add('on');
-        recalc();
+        var g = b.getAttribute('data-g');
+        var v = b.getAttribute('data-v');
+        if (g === 'need') {
+          var i = st.need.indexOf(v);
+          if (i === -1) { st.need.push(v); b.classList.add('on'); }
+          else { st.need.splice(i, 1); b.classList.remove('on'); }
+        } else {
+          st[g] = (st[g] === v) ? '' : v;
+          Array.prototype.forEach.call(cfg.querySelectorAll('[data-g="' + g + '"]'), function (x) {
+            x.classList.toggle('on', x.getAttribute('data-v') === st[g]);
+          });
+        }
+        render();
       });
     });
 
-    var goB = document.getElementById('bGo');
-    if (goB) {
-      goB.addEventListener('click', function () {
-        var msg = ['Заявка с сайта: кладка блоков',
-          'Площадь стен: ' + String(areaEl.value).replace('.', ',') + ' м²',
-          'Блок: ' + cur + ' мм',
-          'Нужно примерно: ' + document.getElementById('bBlocks').textContent.trim(),
-          'Объём кладки: ' + document.getElementById('bVol').textContent].join('\n');
-        window.open('https://wa.me/375291576243?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    if (range) {
+      range.addEventListener('input', function () {
+        area = parseFloat(range.value);
+        render();
       });
     }
-    recalc();
+    render();
+
+    var go = document.getElementById('cfgGo');
+    if (go) {
+      go.addEventListener('click', function () {
+        var lines = ['Заявка с сайта: кровля под ключ'];
+        lines.push('Тип крыши: ' + (st.type || 'уточним'));
+        lines.push('Покрытие: ' + (st.cover || 'уточним'));
+        lines.push('Площадь скатов: ' + fmtArea(area));
+        lines.push('Работы: ' + (st.need.length ? st.need.join(', ') : 'уточним'));
+        window.open('https://wa.me/375291576243?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+      });
+    }
   }
 
   /* ---------- формы ---------- */
@@ -127,7 +121,7 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       function g(n) { var el = form.querySelector('[name="' + n + '"]'); return el && el.value ? el.value.trim() : ''; }
-      var lines = ['Заявка с сайта: строительные работы, Пинск'];
+      var lines = ['Заявка с сайта: кровельные работы, Пинск'];
       if (g('name')) lines.push('Имя: ' + g('name'));
       if (g('tel')) lines.push('Телефон: ' + g('tel'));
       if (g('type')) lines.push('Что нужно: ' + g('type'));

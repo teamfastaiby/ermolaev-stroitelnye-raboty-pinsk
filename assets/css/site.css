@@ -282,3 +282,43 @@ ul.plain li:before{content:"";position:absolute;left:0;top:18px;width:12px;heigh
   .hero h1{font-size:clamp(26px,7.6vw,33px)}
   .lg__t b{font-size:13.5px}
 }
+
+/* ---------- конструктор кровли ---------- */
+.cfg .calc__l{display:flex;flex-direction:column;gap:22px}
+.cfg__grp:last-child{margin-bottom:0}
+.cfg .grp__t span{text-transform:none;letter-spacing:.02em;color:var(--ink2);opacity:.75;font-weight:600}
+.cfg__sum{list-style:none;margin:6px 0 0;padding:0}
+.cfg__sum li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;
+  border-bottom:1px solid rgba(239,234,225,.18);font-size:14.5px}
+.cfg__sum li:last-child{border-bottom:0}
+.cfg__sum li span{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(239,234,225,.55);padding-top:4px;flex:0 0 auto}
+.cfg__sum li b{font-weight:600;text-align:right}
+.cfg__note{font-size:12.5px;line-height:1.6;color:rgba(239,234,225,.62);margin-top:14px}
+.cfg__go{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+
+/* ---------- материалы ---------- */
+.mats{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,24px);margin-top:clamp(24px,3vw,38px)}
+.mat{border:2px solid var(--ink);background:var(--paper);display:grid;grid-template-columns:.85fr 1.15fr;
+  transition:background .35s,color .35s}
+.mat__ph{overflow:hidden;border-right:2px solid var(--ink);background:var(--paper2)}
+.mat__ph img{width:100%;height:100%;object-fit:cover;min-height:170px;transition:transform 1s var(--ease)}
+.mat:hover .mat__ph img{transform:scale(1.05)}
+.mat__b{padding:clamp(16px,2vw,22px)}
+.mat__b h3{font-size:clamp(17px,1.7vw,21px);line-height:1.15}
+.mat__b p{font-size:13.8px;color:var(--ink2);margin-top:8px}
+
+/* нумерация в строках */
+.row__n{display:inline-block;font-family:Merriweather;font-weight:900;font-size:12px;color:var(--brick);
+  margin-right:10px;vertical-align:2px;letter-spacing:.06em}
+
+@media (max-width:1120px){
+  .cfg{grid-template-columns:1fr}
+  .cfg .calc__l{border-right:0;border-bottom:2px solid var(--ink)}
+  .mats{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .mat{grid-template-columns:1fr}
+  .mat__ph{border-right:0;border-bottom:2px solid var(--ink)}
+  .mat__ph img{min-height:150px;max-height:190px}
+}
